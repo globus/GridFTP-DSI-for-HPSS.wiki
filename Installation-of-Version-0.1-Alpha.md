@@ -112,5 +112,48 @@ Now you'll need to create a keytab file for the gridftp user. This will be used 
 
 > [root@hpss gridftp_hpss_dsi_0_1]# /opt/hpss/bin/hpss_unix_keytab -f /var/hpss/etc/gridftp.keytab add gridftp
 
+### Configuring xinetd
 
-... More to come ...
+The globus gridftp server does not need to run as a privileged user. You should create a system account for this purpose. It is important to make sure that both the keytab files generated above and the GSI host key are both owned by this system account. In the following example, I will use the system account 'gridftp'. Since our HPSS installation currently uses the system password file (instead of the HPSS specific password file) this is the same account created earlier for authentication to HPSS. However, if your site uses the HPSS specific password file, you will need to create a separate system account for the GridFTP server process (they may both have the same name).
+
+Add an entry to /etc/services for the default gsiftp port:
+
+> gsiftp      2811/tcp            # GSI FTP
+
+Here's an example xinetd entry (/etc/xinetd.d/gridftp):
+
+>     service gsiftp
+
+>     {
+
+>     flags       = IPv4
+
+>     wait        = no
+
+>     user        = gridftp
+
+>     # You may need to set group depending upon the account chosen
+
+>     #group       = 
+
+>     server      = /usr/local/globus/sbin/globus-gridftp-server
+
+>     # auth-level 6 = 2 for frontend default + 4 for no-change-uid/gid
+
+>     #  0 - Disables all authorization checks
+
+>     #  1 - Authorize identity
+
+>     #  2 - Authorize all file/resource accesses (Default for fronend)
+
+>     #  4 - Disable changing process uid to authenticated user
+
+>     server_args = -inetd -exec /usr/local/globus/sbin/globus-gridftp-server -auth-level 7 -dsi hpss 
+
+>     env         = GRIDMAP=/etc/grid-security/grid-mapfile GLOBUS_THREAD_MODEL=pthread
+
+>     socket_type = stream
+
+>     per_source  = 100
+
+>     }
