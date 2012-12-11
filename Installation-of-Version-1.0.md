@@ -14,14 +14,13 @@ This is beyond the scope of this article but you should have a working HPSS inst
 
 ### Build and Install the DSI
 
-Build the HPSS DSI with the following options. If your HPSS installation uses Kerberos, replace '--with-unixauth'
-with '--with_krb5auth' below.
+Build the HPSS DSI with the following options. If your HPSS installation uses Kerberos, replace '--with-unixauth' with '--with_krb5auth' below. If you are building against 64bit HPSS, change 'gcc32dbg' to 'gcc64dbg'. Set the value of '--libdir' to the directory where you want to place the DSI. For your sanity, I recommend putting them in a new directory with the version information stored in the name. Ex. /usr/local/gridftp_hpss_dsi-1.0. You can then set the environment variable LD_LIBRARY_PATH to this location so that the GridFTP server can find the DSI.
 
-> ./configure --with-globus=/usr/local/globus-5.2.x --with-globus-flavor=gcc32dbg --with-hpssdir=/opt/hpss --with-unixauth
+> ./configure --with-globus=/usr/local/globus-5.2.x --with-globus-flavor=gcc32dbg --with-hpssdir=/opt/hpss --with-unixauth -libdir=/usr/local/gridftp_hpss_dsi-\<version>.
 
-Install the DSI into the Globus Toolkit installation directory:
+Install the DSI into libdir:
 
->make install
+> make install
 
 ### Add a GridFTP User for HPSS
 
@@ -145,12 +144,14 @@ Here's an example xinetd entry (/etc/xinetd.d/gridftp). Note that the DSI requir
 
 >    #  4 - Disable changing process uid to authenticated user
 
->    server_args = -inetd -threads 2 -auth-level 7 -dsi hpss -disable-command-list SCKS,APPE
+>    server_args  = -inetd -threads 2 -auth-level 7 -dsi hpss -disable-command-list SCKS,APPE
 
->    env         = GRIDMAP=/etc/grid-security/grid-mapfile
+>    env         += GRIDMAP=/etc/grid-security/grid-mapfile
 
->    socket_type = stream
+>    env         += LD_LIBRARY_PATH=/usr/local/gridftp_hpss_dsi-\<version>
 
->    per_source  = 100
+>    socket_type  = stream
+
+>    per_source   = 100
 
 >}
