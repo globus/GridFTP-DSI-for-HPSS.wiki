@@ -1,0 +1,1 @@
+RPM packages may be available for select platforms based on availability of customer-provided test environments. The package naming scheme will largely follow the Fedora [packaging](https://fedoraproject.org/wiki/Packaging:Naming) and [versioning](https://fedoraproject.org/wiki/Packaging:Versioning) guidelines. 
