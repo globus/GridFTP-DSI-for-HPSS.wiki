@@ -2,4 +2,4 @@ RPM packages may be available for select platforms based on availability of cust
 
 globus-hpss-connector-Major.Minor.Patch-Release.HPSS.RHEL.x86_64
 
-For example, release 2.5 which supports HPSS 7.5 on RHEL 7 would be _globus-hpss-connector-7.5-1.hpss7.5.el7.x86_64_
+For example, release 2.5 which supports HPSS 7.5 on RHEL 7 would be _globus-hpss-connector-7.5-1.hpss7.5.el7.x86_64_. The dependent Globus versions need not be encoded into the package name.
